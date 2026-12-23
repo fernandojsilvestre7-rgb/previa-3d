@@ -27,7 +27,7 @@ function infla(u){let p=2,b=0,n=0,o=0,S=new Uint8Array(u.length*5);const g=k=>{w
 var $=function(i){return document.getElementById(i)},dados=null,limpa=function(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')};
 function diz(t,erro){$('diz').textContent=t;$('diz').className=erro?'erro':''}
 function pede(t,erro){diz(t,erro);$('f').hidden=false}
-async function baixa(){if(!dados){var r=await fetch('dados.bin?v=3f910e032e');if(!r.ok)throw Error('rede');dados=new Uint8Array(await r.arrayBuffer())}return dados}
+async function baixa(){if(!dados){var r=await fetch('dados.bin?v=54937e32fc');if(!r.ok)throw Error('rede');dados=new Uint8Array(await r.arrayBuffer())}return dados}
 async function abre(cod){
  $('f').hidden=true;diz('Abrindo o modelo');
  if(!(window.crypto&&crypto.subtle)){diz('Este navegador não abre a página. Abra o link no Safari ou no Chrome.',true);return}
