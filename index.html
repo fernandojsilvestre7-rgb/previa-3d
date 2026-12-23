@@ -24,10 +24,26 @@ function infla(u){let p=2,b=0,n=0,o=0,S=new Uint8Array(u.length*5);const g=k=>{w
   if(t===1){A=tab([...Array(288)].map((_,i)=>i<144?8:i<256?9:i<280?7:8));D=tab(Array(30).fill(5))}else{const a=g(5)+257,d=g(5)+1,c=g(4)+4,C=Array(19).fill(0);for(let i=0;i<c;i++)C[[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15][i]]=g(3);const h=tab(C),L=[];while(L.length<a+d){const s=le1(h);if(s<16)L.push(s);else{const v=s===16?L[L.length-1]:0;for(let r=s===16?3+g(2):s===17?3+g(3):11+g(7);r--;)L.push(v)}}A=tab(L.slice(0,a));D=tab(L.slice(a))}
   for(;;){const s=le1(A);if(s<256)poe(s);else if(s===256)break;else{const k=LB[s-257]+g(LX[s-257]),q=le1(D),e=DB[q]+g(DX[q]);for(let i=0;i<k;i++)poe(S[o-e])}}}
  return S.slice(0,o)}
-var $=function(i){return document.getElementById(i)},dados=null,limpa=function(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')};
+var $=function(i){return document.getElementById(i)},dados=null,versao='',limpa=function(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')};
 function diz(t,erro){$('diz').textContent=t;$('diz').className=erro?'erro':''}
 function pede(t,erro){diz(t,erro);$('f').hidden=false}
-async function baixa(){if(!dados){var r=await fetch('dados.bin?v=98eb5778ad');if(!r.ok)throw Error('rede');dados=new Uint8Array(await r.arrayBuffer())}return dados}
+/* o aparelho guarda cópia das páginas por 10 minutos. Por isso pergunta primeiro qual é a versão de agora, sem usar cópia guardada, e só então baixa o modelo:
+   mesmo que esta tela seja uma cópia antiga, o modelo que abre é o último. Sem internet, abre o que estiver guardado */
+function atual(){return Promise.race([fetch('versao.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}),new Promise(function(f){setTimeout(function(){f('')},6000)})]).then(function(t){t=t.trim();return/^[0-9a-f]{10}$/.test(t)?t:''},function(){return''})}
+async function baixa(){if(dados)return dados;var v=await atual()||'a75bf01db2',d;
+ for(var i=0;i<2;i++){var r=await(i?fetch('dados.bin?'+Date.now(),{cache:'no-store'}):fetch('dados.bin?v='+v));if(!r.ok)throw Error('rede');d=new Uint8Array(await r.arrayBuffer());
+  versao=Array.prototype.map.call(new Uint8Array(await crypto.subtle.digest('SHA-256',d)).subarray(0,5),function(x){return(x+256).toString(16).slice(1)}).join('');if(versao===v)break}
+ return dados=d}
+/* vai junto com a página aberta: quem volta para ela depois de sair uma versão nova já encontra a nova; quem está usando recebe um aviso e escolhe a hora */
+function vigia(v){var barra=null,lendo=0;
+ function confere(volta){if(document.visibilityState==='hidden'||Date.now()-lendo<8000)return;lendo=Date.now();
+  fetch('versao.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){lendo=0;t=t.trim();if(!/^[0-9a-f]{10}$/.test(t)||t===v)return;
+   var ja='';try{ja=sessionStorage.getItem('versao')}catch(e){}if(volta&&ja!==t){try{sessionStorage.setItem('versao',t)}catch(e){}location.reload()}else avisa()}).catch(function(){lendo=0})}
+ function avisa(){if(barra)return;var b=function(t,c,f){var x=document.createElement('button');x.textContent=t;x.style.cssText='flex:none;min-height:40px;margin:0;padding:6px 14px;border:0;border-radius:3px;font:600 15px/1 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif;'+c;x.onclick=f;barra.appendChild(x)};
+  barra=document.createElement('div');barra.id='nova';barra.setAttribute('role','status');barra.style.cssText='position:fixed;z-index:99;top:8px;left:8px;right:8px;max-width:430px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:3px;background:#1d2a33;color:#fff;font:600 15px/1.25 Bahnschrift,"DIN Alternate","Segoe UI",sans-serif';
+  var t=document.createElement('span');t.textContent='Saiu uma versão nova';t.style.flex='1';barra.appendChild(t);
+  b('Depois','background:none;color:#fff',function(){barra.style.display='none'});b('Atualizar','background:#fff;color:#1d2a33',function(){location.reload()});document.body.appendChild(barra)}
+ document.addEventListener('visibilitychange',function(){confere(true)});addEventListener('pageshow',function(e){if(e.persisted)confere(true)});setInterval(function(){confere(false)},60000)}
 async function abre(cod){
  $('f').hidden=true;diz('Abrindo o modelo');
  if(!(window.crypto&&crypto.subtle)){diz('Este navegador não abre a página. Abra o link no Safari ou no Chrome.',true);return}
@@ -36,7 +52,7 @@ async function abre(cod){
   k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:d.slice(0,16),iterations:600000},k0,{name:'AES-GCM',length:256},false,['decrypt']);
   z=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(16,28)},k,d.slice(28)))}catch(e){pede('Este código não abre a página. Confira as letras e os números.',true);$('c').focus();return}
  var b=typeof DecompressionStream==='function'?new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()):infla(z),h=new TextDecoder().decode(b);
- history.replaceState(null,'','#'+cod.replace(/(.{4})(?=.)/g,'$1-'));document.open();document.write(h);document.close()}
+ history.replaceState(null,'','#'+cod.replace(/(.{4})(?=.)/g,'$1-'));document.open();document.write(h);document.write('<script>('+vigia+')("'+versao+'")<\/script>');document.close()}
 function comeca(){var s='';try{s=limpa(decodeURIComponent(location.hash.slice(1)))}catch(e){}if(s)abre(s);else pede('Para ver o modelo, escreva o código.')}
 $('f').onsubmit=function(e){e.preventDefault();var s=limpa($('c').value);if(s)abre(s);else pede('Escreva o código que veio junto com o link.',true)};
 addEventListener('hashchange',comeca);comeca()
