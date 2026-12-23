@@ -16,6 +16,7 @@ input:focus-visible,button:focus-visible{outline:3px solid #ff9f1f;outline-offse
 </style></head><body><main><h1>Prévia 3D</h1><p id="diz" role="status">Abrindo o modelo</p>
 <form id="f" hidden><label for="c">Código que veio junto com o link</label><input id="c" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Abrir</button></form></main>
 <script>(function(){
+/* descompacta sem ajuda do navegador: iPhone com iOS anterior ao 16.4 não tem DecompressionStream */
 function infla(u){let p=2,b=0,n=0,o=0,S=new Uint8Array(u.length*5);const g=k=>{while(n<k){b|=u[p++]<<n;n+=8}const v=b&(1<<k)-1;b>>>=k;n-=k;return v},poe=x=>{if(o===S.length){const T=new Uint8Array(o*2);T.set(S);S=T}S[o++]=x};
  const tab=L=>{const c=new Uint16Array(16),f=new Uint16Array(17),s=new Uint16Array(L.length);for(const l of L)c[l]++;c[0]=0;for(let i=1;i<16;i++)f[i+1]=f[i]+c[i];L.forEach((l,i)=>{if(l)s[f[l]++]=i});return{c,s}},le1=h=>{let c=0,f=0,i=0;for(let l=1;l<16;l++){c|=g(1);const k=h.c[l];if(c-k<f)return h.s[i+c-f];i+=k;f=f+k<<1;c<<=1}throw Error('dados com defeito')};
  const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
@@ -26,7 +27,7 @@ function infla(u){let p=2,b=0,n=0,o=0,S=new Uint8Array(u.length*5);const g=k=>{w
 var $=function(i){return document.getElementById(i)},dados=null,limpa=function(s){return s.toLowerCase().replace(/[^a-z0-9]/g,'')};
 function diz(t,erro){$('diz').textContent=t;$('diz').className=erro?'erro':''}
 function pede(t,erro){diz(t,erro);$('f').hidden=false}
-async function baixa(){if(!dados){var r=await fetch('dados.bin?v=1f3d2d07cc');if(!r.ok)throw Error('rede');dados=new Uint8Array(await r.arrayBuffer())}return dados}
+async function baixa(){if(!dados){var r=await fetch('dados.bin?v=3f910e032e');if(!r.ok)throw Error('rede');dados=new Uint8Array(await r.arrayBuffer())}return dados}
 async function abre(cod){
  $('f').hidden=true;diz('Abrindo o modelo');
  if(!(window.crypto&&crypto.subtle)){diz('Este navegador não abre a página. Abra o link no Safari ou no Chrome.',true);return}
